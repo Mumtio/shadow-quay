@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "shadow-quay",
+  "dev": {
+    "subreddit": "ShadowQuay"
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBMIT_COMMENT",
+        "SUBMIT_POST"
+      ]
+    },
+    "media": true
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/cron/daily-post",
+        "cron": "5 0 * * *"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Post the Shadow Quay front door",
+        "description": "Puts up the pinned hub: today's sketch, the ones people are building, and the way in to everything else.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/hub-post"
+      },
+      {
+        "label": "Post today's Shadow Quay",
+        "description": "Puts up the sketch of the day, if it is not already up.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/create-post"
+      },
+      {
+        "label": "Post the eight starter sketches",
+        "description": "Puts the eight hand-carved sketches up as community levels. Once per community; it will not post them twice.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/starter-posts"
+      },
+      {
+        "label": "Post a practice Shadow Quay",
+        "description": "Puts up a one-off sketch. A different puzzle every time, and it never touches streaks.",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/practice-post"
+      }
+    ]
+  }
+}

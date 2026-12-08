@@ -1,0 +1,564 @@
+@font-face{font-family:'Zen Kaku';src:url('./fonts/zkgn-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Zen Kaku';src:url('./fonts/zkgn-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Zen Kaku';src:url('./fonts/zkgn-900.woff2') format('woff2');font-weight:900;font-display:swap}
+
+/* Every colour here is a custom property, and the running theme rewrites
+   them on :root. Nothing below this block names a theme colour directly. */
+:root{
+  --ink:#1f2a30;--paper:#e8e2cd;--paper2:#f3eedb;
+  --accent:#e6a63c;--go:#62b093;--go-hi:#7cc4a7;--hover:#fbe3a0;
+  --kicker:#db6a40;--good:#2e8b60;--warn:#b07a1b;--mine:#f6dc7a;
+  --sky1:#8fe5d3;--sky2:#74cdc0;--sky3:#63bdb5;
+  --title:#fbf7ea;--title-edge:#1f2a30;--glow:rgba(255,255,255,.35);
+  --scrim:rgba(31,42,48,.26);--rule:rgba(31,42,48,.22);--empty:rgba(31,42,48,.09);
+  --veil:rgba(143,229,211,.5);
+  --frost:rgba(243,249,246,.58);--frost-edge:rgba(255,255,255,.55);--name:#bf4f27;
+  --gap:14px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;overflow:hidden;
+  font-family:'Zen Kaku','Zen Kaku Gothic New',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+body{
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 50%,var(--sky3) 100%);
+  transition:background .5s ease;
+}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c.drag{cursor:grabbing}
+
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:8px;box-shadow:3px 3px 0 var(--ink)}
+#ui{position:fixed;inset:0;pointer-events:none}
+#ui .card,#ui button{pointer-events:auto}
+
+/* ---------- buttons ---------- */
+button{
+  font:inherit;font-weight:900;color:var(--ink);background:var(--paper2);
+  border:2px solid var(--ink);border-radius:6px;padding:8px 15px;cursor:pointer;
+  box-shadow:2px 2px 0 var(--ink);transition:transform .06s,box-shadow .06s,background .12s;font-size:14px;
+}
+button:hover:not(:disabled){background:var(--hover)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+button.sq{width:40px;height:40px;padding:0;display:grid;place-items:center;font-size:17px}
+button.on{background:var(--accent)}
+button:disabled{opacity:.38;cursor:default;transform:none;box-shadow:2px 2px 0 var(--ink)}
+button.go{background:var(--go);padding:8px 20px}
+button.go:hover:not(:disabled){background:var(--go-hi)}
+button.go.shake{animation:shk .35s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+button.big{font-size:17px;padding:13px 30px;width:100%;margin-top:4px}
+button.link{
+  background:none;border:none;box-shadow:none;padding:6px 2px;font-size:12.5px;
+  font-weight:700;text-decoration:underline;opacity:.75;width:auto
+}
+button.link:hover:not(:disabled){background:none;opacity:1}
+
+/* ---------- play HUD ---------- */
+#top-r{position:absolute;top:var(--gap);right:var(--gap);display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+
+#bar{
+  position:absolute;left:50%;bottom:var(--gap);transform:translateX(-50%);
+  padding:8px 10px;display:flex;gap:8px;align-items:center
+}
+.seg{display:flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:none;border-radius:0;box-shadow:none;background:var(--paper2);padding:8px 14px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--accent)}
+
+#count{
+  position:absolute;left:var(--gap);top:var(--gap);padding:6px 6px;
+  font-weight:900;font-size:14px;text-align:center;display:flex;gap:4px
+}
+#count>div{padding:2px 10px;min-width:54px}
+#count>div+div{border-left:2px dashed var(--rule)}
+#count b{display:block;font-size:17px;line-height:1.15}
+#count small{display:block;font-size:9.5px;letter-spacing:.09em;opacity:.6;font-weight:700;text-transform:uppercase}
+#count.over #nCubes{color:var(--kicker)}
+#count.under #nCubes{color:var(--good)}
+#parBox{cursor:help}
+#clock{font-variant-numeric:tabular-nums}
+
+#ctl{
+  position:absolute;left:50%;bottom:calc(var(--gap) + 70px);transform:translateX(-50%);
+  font-size:11px;opacity:.62;font-weight:700;white-space:nowrap;text-align:center;
+  color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.5);
+  transition:opacity .8s
+}
+#ctl.gone{opacity:0}
+
+#toast{
+  position:absolute;top:70px;left:50%;transform:translate(-50%,-10px);padding:10px 18px;
+  font-weight:700;font-size:13.5px;opacity:0;transition:opacity .25s,transform .25s;
+  max-width:min(420px,calc(100vw - 28px));text-align:center;pointer-events:none!important
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- overlays ---------- */
+.scrim{
+  position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  background:var(--scrim);pointer-events:auto;padding:var(--gap);overflow-y:auto
+}
+.scrim.show{display:flex;animation:fade .35s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.panel{padding:22px 26px 20px;text-align:center;max-width:min(400px,calc(100vw - 28px));width:100%;margin:auto}
+.panel .kicker{font-size:11px;letter-spacing:.22em;font-weight:900;color:var(--kicker);text-transform:uppercase}
+.panel .kicker.grade-masterwork{color:var(--good)}
+.panel .kicker.grade-par{color:var(--warn)}
+.panel h2{margin:3px 0 2px;font-size:29px;font-weight:900;line-height:1.1}
+.panel .meta{font-size:11.5px;letter-spacing:.08em;font-weight:700;opacity:.6;text-transform:uppercase}
+.panel p{margin:12px 0 14px;line-height:1.5;font-weight:500;font-size:14px}
+.panel .row{justify-content:center;margin-top:4px}
+
+.statrow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.statrow div{
+  flex:1 1 72px;min-width:72px;background:var(--paper2);border:2px solid var(--ink);
+  border-radius:6px;padding:7px 5px
+}
+.statrow b{display:block;font-size:16px;font-weight:900;line-height:1.2}
+.statrow small{display:block;font-size:9.5px;letter-spacing:.1em;opacity:.6;font-weight:700;text-transform:uppercase;margin-top:1px}
+
+/* =====================================================================
+   TITLE SCREEN
+   The name is set as two rows of letter tiles that justify to the same
+   width, so it reads as a block stamped over the harbour rather than as
+   a line of type sitting on it.
+   ===================================================================== */
+#start.title{
+  background:
+    radial-gradient(118% 78% at 50% 32%, var(--veil) 0%, transparent 68%),
+    var(--scrim);
+  align-items:center;
+}
+.titleWrap{margin:auto;width:100%;max-width:min(520px,calc(100vw - 20px));text-align:center}
+
+/* The name is set as two rows of tight letters, the short row scaled up so
+   both rows come out the same width. It is a block stamped on the harbour. */
+.bigTitle{
+  display:flex;flex-direction:column;gap:0;margin-bottom:18px;
+  animation:drop .55s cubic-bezier(.2,1.3,.5,1) both;
+}
+@keyframes drop{from{opacity:0;transform:translateY(-18px) scale(.93)}to{opacity:1;transform:none}}
+.tRow{display:flex;justify-content:center;line-height:.82}
+.tRow i{
+  font-style:normal;font-weight:900;
+  font-size:clamp(42px,13.2vw,74px);
+  letter-spacing:-.055em;
+  color:var(--title);
+  -webkit-text-stroke:3px var(--title-edge);
+  paint-order:stroke fill;
+  text-shadow:0 6px 0 var(--rule),0 0 30px var(--glow);
+}
+.tRow.two i{font-size:clamp(62px,19.6vw,110px)}
+
+/* No panel: the brief floats straight on the scene, kept legible by a halo
+   rather than by a box, so the harbour stays the thing you are looking at. */
+/* Not the paper card again, and not bare text either: a pane of frosted
+   glass. The harbour stays visible through it, blurred enough that type can
+   sit on it without any outline at all. */
+.titleBody{
+  animation:rise .5s .12s cubic-bezier(.2,1.1,.5,1) both;
+  padding:15px 18px 17px;
+  background:var(--frost);
+  -webkit-backdrop-filter:blur(16px) saturate(125%);
+  backdrop-filter:blur(16px) saturate(125%);
+  border:1px solid var(--frost-edge);
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.14);
+  text-shadow:none;
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.titleBody .meta{font-size:11px;letter-spacing:.2em;font-weight:900;opacity:.85;text-transform:uppercase}
+.titleBody h2{margin:1px 0 0;font-size:clamp(23px,7vw,30px);font-weight:900;line-height:1.1;color:var(--name)}
+.titleBody p{margin:8px auto 4px;line-height:1.45;font-weight:700;font-size:13.5px;max-width:34em}
+.titleBody .statrow{margin:12px auto 9px;max-width:330px}
+.titleBody .statrow div{background:var(--paper2);box-shadow:2px 2px 0 var(--ink)}
+.titleBody #bPlay{max-width:330px;margin:2px auto 0;letter-spacing:.1em}
+
+/* Who set this one, and the number to beat. */
+.challengeBy{
+  display:none;margin:7px auto 0;padding:6px 12px;max-width:max-content;
+  background:var(--accent);border:2px solid var(--ink);border-radius:999px;
+  box-shadow:2px 2px 0 var(--ink);text-shadow:none;
+  font-size:12px;font-weight:900;letter-spacing:.03em
+}
+.challengeBy.show{display:block}
+.challengeBy b{font-weight:900}
+
+.parNote{
+  margin:0 auto 12px!important;font-size:13.5px!important;font-weight:900!important;
+  line-height:1.4!important;max-width:33em
+}
+.parNote b{font-weight:900;color:var(--name)}
+
+/* the "build a sketch of your own" link sits under BEGIN */
+.titleBody .link{margin-top:9px;text-shadow:none;opacity:.85}
+
+/* =====================================================================
+   THE RESULT CARD — a plan of the build, the way it gets posted
+   ===================================================================== */
+#wCard{
+  background:var(--paper2);border:2px solid var(--ink);border-radius:8px;
+  padding:9px 10px 8px;margin:0 0 8px
+}
+.wcHead{font-size:10px;letter-spacing:.14em;font-weight:900;opacity:.55;text-transform:uppercase;margin-bottom:5px}
+.wcIso{
+  display:block;margin:0 auto;max-width:100%;
+  /*
+   * Painted at 2x, and the tallest thing on the card by a long way. It is
+   * sized against the viewport rather than pinned, so the card gets smaller
+   * on a short post instead of pushing the buttons off the bottom.
+   */
+  height:auto;width:auto;max-height:clamp(92px,23vh,186px);
+  image-rendering:auto
+}
+.wcKey{margin-top:5px;font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;opacity:.6}
+
+/* =====================================================================
+   THE BUILDER
+   ===================================================================== */
+.pickRow{display:flex;align-items:center;gap:9px;margin:9px 0;text-align:left}
+.pickLabel{
+  font-size:10px;letter-spacing:.14em;font-weight:900;text-transform:uppercase;
+  opacity:.55;width:46px;flex:0 0 46px
+}
+.picks{display:flex;gap:6px;flex:1 1 auto}
+.picks button{flex:1 1 0;padding:8px 4px;font-size:13px}
+.picks button.on{background:var(--accent)}
+
+#pubName{
+  font:inherit;font-weight:700;font-size:14px;color:var(--ink);width:100%;
+  background:var(--paper2);border:2px solid var(--ink);border-radius:6px;
+  padding:10px 12px;margin:4px 0 10px;box-shadow:2px 2px 0 var(--ink)
+}
+#pubName::placeholder{opacity:.45;font-weight:500}
+#pubName:focus{outline:none;background:#fff}
+
+/* Which half of the toolbar is in play is decided by one class on <body>,
+   so nothing has to remember to put an inline style back. */
+/* Once the shadows line up there is nothing left to build, so the toolbar
+   keeps only the controls that move the camera. Admire it, then. */
+body.solved #mBuild,body.solved #mErase,body.solved #bSubmit,
+body.solved #bReset,body.solved #bHint,body.solved #bUndo{display:none}
+body.solved .seg{border:none}
+body.solved #mLook{border-radius:6px;box-shadow:2px 2px 0 var(--ink)}
+body.solved #ctl{display:none}
+/* ...but there has to be a way back to the card you just waved away. */
+body.solved #bReopen{display:inline-block}
+body.building #bReopen{display:none}
+
+#bPublish,#bLeave{display:none}
+body.building #bPublish{display:inline-block}
+body.building #bLeave{display:grid}
+body.building #bSubmit,body.building #bHint,body.building #bReopen{display:none}
+#c.look{cursor:move}
+/* While carving there is no par to chase and no clock running, so the HUD
+   is just a count of what you have stacked. */
+body.building #parBox,body.building #count>div:last-child{display:none}
+body.building #count.over #nCubes,body.building #count.under #nCubes{color:var(--ink)}
+
+/*
+ * The result card has to fit the post, because a scrollbar across a
+ * scorecard reads as a bug and the buttons under it are the whole point of
+ * the screen. Everything on it keeps its size except the drawing, which is
+ * the one part that still says what it needs to at half the height — so the
+ * panel is a column that may not outgrow the post, and the picture is the
+ * only thing in it allowed to give way.
+ */
+#win .panel{
+  max-height:100%;
+  display:flex;flex-direction:column;
+  /* The last resort, and only ever reached on a post shorter than the
+     buttons themselves: scrolled is still better than unreachable. */
+  overflow-y:auto;
+}
+#win .panel>*{flex:none}
+/*
+ * The card gives way, down to a floor: below this the drawing has stopped
+ * being a picture of the build and is only taking up room, so the panel
+ * scrolls instead. The floor is on the card rather than the drawing so the
+ * two can never disagree about the height and let the picture spill out
+ * over the leaderboard underneath it.
+ */
+#win #wCard{
+  flex:0 1 auto;min-height:132px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+#win .wcIso{flex:0 1 auto;min-height:0;object-fit:contain}
+/* The board keeps its full height. Five names is the most it ever holds,
+   and half a row peeking out of a scrolling box looks like a mistake —
+   the drawing is the thing with room to give. */
+#win #wBoard{flex:none}
+
+/*
+ * The result card is the one panel that carries everything at once —
+ * grade, score, stats, a drawing, five names and four ways on — so it is
+ * set tighter than the rest. Everything here buys vertical room, which is
+ * the only thing it is ever short of.
+ */
+#win .panel{padding:12px 16px 10px}
+#win .panel h2{font-size:25px;margin:2px 0 0}
+#win .panel p{margin:7px 0 9px;font-size:13.5px;line-height:1.42}
+#win .statrow{margin:9px 0;gap:6px}
+#win .statrow div{padding:5px 5px;flex:1 1 66px;min-width:66px}
+#win .statrow b{font-size:15px}
+#win .bhead{margin-bottom:3px}
+#win .brow{padding:1px 7px;font-size:12.5px}
+#win #wNote{font-size:11.5px;margin:5px 0 0}
+#win #wNext{margin-top:4px}
+#win .panel .row{margin-top:2px}
+#win #wCard{padding:7px 9px 6px}
+
+#wBoard{margin:2px 0 8px;text-align:left}
+.bhead{font-size:10px;letter-spacing:.14em;font-weight:900;opacity:.55;text-transform:uppercase;margin-bottom:5px;text-align:center}
+.brow{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 7px;border-radius:4px}
+.brow.mine{background:var(--mine)}
+.brow span{width:15px;opacity:.5;font-weight:900;font-size:11px}
+.brow b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow i{font-style:normal;font-weight:900}
+
+.panel .row.links{gap:14px;margin-top:2px;flex-wrap:wrap}
+
+/* Usually there is no note, and an empty line still cost 24px of the only
+   thing this panel is short of. */
+#wNote{font-size:12px;opacity:.7;font-weight:700;margin:7px 0 0}
+#wNote:empty{display:none}
+#wNext{margin-top:6px}
+#bootRetry{display:none;margin-top:10px}
+#bReopen{display:none}
+
+.how{text-align:left;margin:12px 0 4px;font-size:13.5px;line-height:1.55;font-weight:500}
+.how li{margin-bottom:7px}
+.how b{font-weight:900}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:700px){
+  #top-r button{padding:6px 9px;font-size:12.5px}
+  #top-r button.sq{width:32px;height:32px;font-size:14px}
+  #ctl{display:none}
+  #top-r{gap:7px}
+  .panel{padding:18px 18px 16px}
+  .panel h2{font-size:25px}
+  #count{padding:5px 4px}
+  #count>div{padding:2px 6px;min-width:40px}
+  #count b{font-size:15px}
+  #count small{font-size:8.5px;letter-spacing:.05em}
+
+  /* The toolbar has to fit the narrowest phone without wrapping or scrolling. */
+  #bar{gap:6px;padding:6px 7px}
+  #bar button.sq{width:34px;height:34px;font-size:15px}
+  #bView{display:none}
+  #bar .seg button{padding:7px 8px;font-size:12.5px}
+  #bSubmit,#bPublish{padding:7px 12px;font-size:13px}
+}
+@media (max-width:370px){
+  #bar{gap:4px;padding:5px 6px}
+  #bar button.sq{width:30px;height:30px}
+  #bar .seg button{padding:6px 6px;font-size:11.5px}
+  #bSubmit,#bPublish{padding:6px 9px;font-size:12px}
+}
+/* A short, wide window has no room for a tall title — shrink it, keep it. */
+@media (max-height:620px){
+  .tRow i{font-size:clamp(33px,8.6vw,52px)}
+  .tRow.two i{font-size:clamp(49px,12.8vw,77px)}
+  .bigTitle{margin-bottom:11px}
+  .titleBody p{font-size:12.5px;margin:6px auto 2px}
+  .titleBody .statrow{margin:8px auto 6px}
+  .parNote{margin-bottom:9px!important}
+}
+
+/* ---------- the hub ---------------------------------------------------
+   The pinned front door. Two cards side by side — today's sketch and what
+   people are building — over a row of ways on. It drops to one column on a
+   narrow post, which is most of them.
+   ---------------------------------------------------------------------- */
+/* The front door has one job beyond looking like the game: fit, whole, in
+   whatever box Reddit gives it. That box is a tall post on the desktop and a
+   card in the feed on a phone, and neither of them scrolls on the reader's
+   behalf — anything past the bottom edge is simply not there. So the hub is
+   a column that shares out the height it is handed: the furniture takes what
+   it needs, the photograph takes what is left, and nothing overflows. */
+.hubWrap{
+  margin:auto;width:100%;max-width:min(760px,calc(100vw - 20px));
+  max-height:100%;display:flex;flex-direction:column;
+  text-align:center;padding:6px 0 2px;
+}
+/* The title is the one piece that can afford to give way, so inside the hub
+   it is measured against the height of the post as well as its width. */
+#hub .tRow i{font-size:min(clamp(42px,13.2vw,74px),8.4vh)}
+#hub .tRow.two i{font-size:min(clamp(62px,19.6vw,110px),12.5vh)}
+#hub .bigTitle{flex:0 0 auto;margin-bottom:min(18px,2vh)}
+.hubTag{flex:0 0 auto}
+/* The same halo the title uses: this line sits straight on the harbour, so
+   it needs an outline rather than a box to stay readable over the water. */
+.hubTag{
+  margin:0 0 14px;font-size:12.5px;font-weight:900;letter-spacing:.07em;
+  text-transform:lowercase;color:var(--title);
+  -webkit-text-stroke:2.5px var(--title-edge);paint-order:stroke fill;
+  text-shadow:0 0 18px var(--glow);
+}
+
+/* While the front door is up there is nothing to play yet, so the play HUD
+   has nothing to say. It comes straight back if the hub hands the quay over. */
+body.hub-open #count,
+body.hub-open #top-r,
+body.hub-open #bar,
+body.hub-open #ctl{display:none}
+.hubGrid{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:10px;
+  align-items:stretch;text-align:left;
+  flex:1 1 auto;min-height:0;
+}
+.hubFeature,.hubPicks{
+  padding:14px 15px 15px;display:flex;flex-direction:column;
+  /* Both axes: a grid item defaults to its content's minimum size, and the
+     picks shelf scrolls sideways, so without this its full row of tiles
+     would widen the card and push the whole hub off the post. */
+  min-height:0;min-width:0;
+}
+/* The sketch card stretches, because the photograph in it is what absorbs
+   spare height. The picks card has nothing to absorb it with, so it stays the
+   height of its list and scrolls inside if the list outgrows the post. */
+.hubPicks{align-self:start;max-height:100%}
+.hubFeature .kicker,.hubPicks .kicker{
+  font-size:10.5px;letter-spacing:.2em;font-weight:900;
+  color:var(--kicker);text-transform:uppercase;
+}
+.hubFeature h2{margin:9px 0 0;font-size:24px;font-weight:900;line-height:1.12;flex:0 0 auto}
+
+/* The four silhouettes, which is the only picture this game can honestly
+   show of a sketch nobody has solved yet. */
+/* 16:9 is what it wants; flex is what it gets. On a short post it gives up
+   height so the name, the chips and the way in stay on screen. */
+.hubShot{
+  margin-top:9px;aspect-ratio:16/9;width:100%;
+  flex:1 1 auto;min-height:58px;
+  border:2px solid var(--ink);border-radius:6px;overflow:hidden;
+  background:var(--paper2);display:block;
+}
+.hubShot canvas{display:block}
+
+.hubChips{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 11px}
+.hubChip{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;
+  border:2px solid var(--ink);background:var(--paper2);white-space:nowrap;
+}
+.hubFeature .go.big{margin-top:0}
+
+.hubPicks ul{list-style:none;margin:9px 0 0;padding:0;display:grid;gap:7px;min-height:0;overflow-y:auto}
+.hubPicks li.empty{
+  font-size:12.5px;font-weight:500;line-height:1.5;opacity:.68;padding:6px 2px;
+}
+.hubPicks li button{
+  display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:9px;
+  width:100%;text-align:left;padding:7px 9px;font-size:13px;
+  background:var(--paper2);
+}
+.hubPicks li button:hover{background:var(--hover)}
+.hubMini{
+  width:54px;aspect-ratio:4/3;border:1.5px solid var(--ink);border-radius:4px;
+  overflow:hidden;background:var(--paper);
+}
+.hubMini img{width:100%;height:100%;object-fit:cover;display:block}
+.hubWho{display:grid;gap:1px;min-width:0}
+.hubWho b{font-size:13px;font-weight:900;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubWho small{font-size:10.5px;font-weight:600;opacity:.64;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hubPar{font-size:10px;font-weight:900;letter-spacing:.04em;opacity:.7;white-space:nowrap}
+
+.hubQuick{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px;flex:0 0 auto}
+.hubQuick button{font-size:13px;font-weight:700;padding:9px 6px;background:var(--paper)}
+.hubQuick button:hover{background:var(--hover)}
+
+/* A narrow post — which is every phone in the feed. The two cards stack, and
+   the picks stop being a column beside the sketch to become a shelf under it:
+   the same sketches, one swipe sideways, a third of the height. */
+@media (max-width:560px){
+  .hubGrid{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .hubPicks{padding:9px 10px 10px}
+  .hubPicks ul{
+    grid-auto-flow:column;grid-auto-columns:minmax(124px,1fr);gap:7px;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  }
+  .hubPicks li button{grid-template-columns:32px 1fr;gap:7px;padding:6px 7px;scroll-snap-align:start}
+  .hubMini{width:32px}
+  .hubPar{display:none}
+  .hubQuick{grid-auto-flow:column;grid-template-columns:repeat(4,1fr)}
+  .hubQuick button{font-size:11.5px;padding:8px 3px;white-space:nowrap}
+}
+/* A short post. Everything loses a little so that the way in keeps its size:
+   whatever else goes, the button has to be on screen and worth hitting. */
+@media (max-height:620px){
+  #hub .tRow i{font-size:min(clamp(42px,13.2vw,74px),7.6vh)}
+  #hub .tRow.two i{font-size:min(clamp(62px,19.6vw,110px),11.4vh)}
+  .hubFeature,.hubPicks{padding:10px 12px 11px}
+  .hubFeature .kicker,.hubPicks .kicker{font-size:9.5px;letter-spacing:.16em}
+  .hubFeature h2{font-size:19px;margin-top:7px}
+  .hubChips{margin:7px 0 8px;gap:4px}
+  .hubChip{font-size:10px;padding:2px 7px}
+  #hub button.big{font-size:15px;padding:10px 16px}
+  .hubShot{margin-top:7px}
+  .hubQuick{margin-top:7px}
+  .hubQuick button{padding:7px 4px;font-size:12px}
+}
+/* Shorter still: the title is the next thing worth giving up. */
+@media (max-height:520px){
+  .hubTag{display:none}
+  #hub .bigTitle{margin-bottom:8px}
+}
+
+/* ---------- browse ----------------------------------------------------
+   Every sketch the community has, as a wall of pictures. One card is a
+   photograph of that quay with its walls up, which is the only thing worth
+   looking at in a list this long: the name tells you nothing, the shadows
+   tell you what you are in for.
+   ---------------------------------------------------------------------- */
+#browse{align-items:flex-start;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.browseWrap{
+  margin:auto;width:100%;max-width:min(860px,calc(100vw - 20px));
+  display:flex;flex-direction:column;gap:10px;padding:4px 0 8px;
+}
+.browseTop{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;
+  box-shadow:3px 3px 0 var(--ink);padding:10px 14px;
+}
+.browseTop .kicker{
+  font-size:10.5px;letter-spacing:.2em;font-weight:900;
+  color:var(--kicker);text-transform:uppercase;
+}
+.browseTop h2{margin:1px 0 0;font-size:20px;font-weight:900;line-height:1.1}
+
+.browseList{display:grid;grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:10px}
+.browseList .empty{
+  grid-column:1/-1;text-align:center;padding:26px 10px;font-weight:600;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.bCard{
+  display:flex;flex-direction:column;gap:0;padding:0;overflow:hidden;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;
+  box-shadow:3px 3px 0 var(--ink);text-align:left;cursor:pointer;
+}
+.bCard:hover{background:var(--hover)}
+.bCard .pic{
+  width:100%;aspect-ratio:4/3;display:block;overflow:hidden;
+  background:var(--paper2);border-bottom:2px solid var(--ink);
+}
+.bCard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+/* No picture yet: say so plainly rather than showing a broken frame. */
+.bCard .pic.none{
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;opacity:.45;
+}
+.bCard .cap{padding:8px 10px 9px;display:grid;gap:2px}
+.bCard .cap b{font-size:14px;font-weight:900;line-height:1.18;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bCard .cap small{font-size:10.5px;font-weight:600;opacity:.62;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bCard .cap .nums{font-size:10px;font-weight:900;letter-spacing:.05em;opacity:.72;margin-top:2px}
+.bCard.here{outline:3px solid var(--accent);outline-offset:-3px}
+
+@media (max-width:460px){
+  .browseList{grid-template-columns:repeat(2,1fr);gap:8px}
+  .bCard .cap b{font-size:12.5px}
+}

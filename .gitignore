@@ -1,0 +1,12 @@
+*.log
+.devvit/
+.screenshots/
+.srv.log
+.tmp/
+body.txt
+dist/
+node_modules/
+
+.env
+.env.*
+trailer/

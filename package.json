@@ -1,0 +1,37 @@
+{
+  "name": "shadow-quay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "vite build",
+    "build:server": "esbuild src/server/index.ts --bundle --outfile=dist/server/index.cjs --format=cjs --platform=node --target=node22 --external:node:* --log-level=warning",
+    "build": "npm run build:client && npm run build:server",
+    "dev": "npm run build && devvit playtest",
+    "upload": "npm run build && devvit upload",
+    "typecheck": "tsc --noEmit",
+    "serve": "node scripts/dev-server.mjs",
+    "test:puzzle": "node --experimental-strip-types scripts/puzzle-check.ts",
+    "smoke": "node scripts/smoke-test.mjs",
+    "test:touch": "node scripts/touch-test.mjs",
+    "test:audio": "node scripts/audio-test.mjs",
+    "test:builder": "node scripts/builder-test.mjs",
+    "test:camera": "node scripts/camera-test.mjs",
+    "test:custom": "node scripts/custom-test.mjs",
+    "splash": "node scripts/make-splash.mjs",
+    "test:challenge": "node scripts/challenge-test.mjs",
+    "test:shot": "node scripts/shot-test.mjs"
+  },
+  "devDependencies": {
+    "@devvit/web": "0.15.6",
+    "@types/node": "^22.10.5",
+    "esbuild": "0.25.0",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "5.7.3",
+    "vite": "6.0.11"
+  },
+  "dependencies": {
+    "three": "0.128.0"
+  },
+  "description": "A daily shadow-casting puzzle for Reddit, built on Devvit Web."
+}

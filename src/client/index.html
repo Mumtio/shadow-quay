@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Shadow Quay</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div id="count" class="card">
+    <div><b id="nCubes">0</b><small>boxes</small></div>
+    <div id="parBox" title="Par: the fewest boxes this sketch can be built with."><b id="nPar">&#8211;</b><small>par</small></div>
+    <div><b id="clock">0:00</b><small>time</small></div>
+  </div>
+
+  <div id="top-r">
+    <div class="row">
+      <button class="sq" id="bSound" title="Sound">&#9834;</button>
+      <button class="sq" id="bUndo" title="Undo (Z)">&#8630;</button>
+      <button id="bReset" title="Take every box away">Clear</button>
+      <button id="bHint" title="Point at a box that cannot be wrong (H)">Hint</button>
+    </div>
+    <div class="row">
+      <button class="sq" id="bHow" title="How to play">?</button>
+      <button id="bReopen" title="Show my scorecard">Scorecard</button>
+    </div>
+  </div>
+
+  <div id="ctl"></div>
+
+  <div id="bar" class="card">
+    <button class="sq" id="bL" title="Turn left (Q)">&#10226;</button>
+    <div class="seg">
+      <button id="mBuild" class="on">Build</button>
+      <button id="mErase">Erase</button>
+      <button id="mLook" title="Drag to look around without placing anything (C)">Look</button>
+    </div>
+    <button class="sq" id="bR" title="Turn right (E)">&#10227;</button>
+    <button class="sq" id="bView" title="Reset view (R)">&#8962;</button>
+    <button id="bSubmit" class="go" title="Check my build (Enter)">Submit</button>
+    <button id="bPublish" class="go" title="Turn this solid into a puzzle">Publish</button>
+    <button class="sq" id="bLeave" title="Leave the builder">&#10005;</button>
+  </div>
+
+  <div id="toast" class="card"></div>
+
+  <!-- first thing anyone sees after the harbour loads -->
+  <div id="start" class="scrim title">
+    <div class="titleWrap">
+      <div class="bigTitle" role="heading" aria-level="1" aria-label="Shadow Quay">
+        <div class="tRow"><i>S</i><i>H</i><i>A</i><i>D</i><i>O</i><i>W</i></div>
+        <div class="tRow two"><i>Q</i><i>U</i><i>A</i><i>Y</i></div>
+      </div>
+
+      <div class="titleBody">
+        <div class="meta" id="sMeta">&nbsp;</div>
+        <h2 id="sName">&nbsp;</h2>
+        <div class="challengeBy" id="sChallenge"></div>
+        <p id="sHow">&nbsp;</p>
+        <div class="statrow" id="sStats"></div>
+        <p class="parNote" id="sPar">&nbsp;</p>
+        <button id="bPlay" class="go big">BEGIN</button>
+        <button id="bMake" class="link">Build a sketch of your own</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- the pinned front door: no sketch of its own, everything asked for -->
+  <div id="hub" class="scrim title">
+    <div class="hubWrap">
+      <div class="bigTitle" role="heading" aria-level="1" aria-label="Shadow Quay">
+        <div class="tRow"><i>S</i><i>H</i><i>A</i><i>D</i><i>O</i><i>W</i></div>
+        <div class="tRow two"><i>Q</i><i>U</i><i>A</i><i>Y</i></div>
+      </div>
+      <p class="hubTag">two walls &#183; one deck &#183; a new solid every day</p>
+
+      <div class="hubGrid">
+        <section class="card hubFeature">
+          <div class="kicker" id="hubKicker">today&#8217;s challenge</div>
+          <div class="hubShot" id="hubShot"></div>
+          <h2 id="hubName">&nbsp;</h2>
+          <div class="hubChips" id="hubChips"></div>
+          <button id="bHubPlay" class="go big">LET&#8217;S BUILD</button>
+        </section>
+
+        <aside class="card hubPicks">
+          <div class="kicker">popular picks</div>
+          <ul id="hubPicksList"><li class="empty">Looking&#8230;</li></ul>
+        </aside>
+      </div>
+
+      <nav class="hubQuick">
+        <button id="bHubBrowse" type="button">browse</button>
+        <button id="bHubRandom" type="button">random</button>
+        <button id="bHubCreate" type="button">create</button>
+        <button id="bHubHow" type="button">how to play</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- every sketch the community has, opened from the front door -->
+  <div id="browse" class="scrim">
+    <div class="browseWrap">
+      <div class="browseTop">
+        <div>
+          <div class="kicker">Browse</div>
+          <h2 id="browseCount">&nbsp;</h2>
+        </div>
+        <button id="bBrowseClose" type="button">close</button>
+      </div>
+      <div id="browseList" class="browseList"></div>
+    </div>
+  </div>
+
+  <!-- the one and only end screen -->
+  <div id="win" class="scrim">
+    <div class="card panel">
+      <div class="kicker" id="wGrade">&nbsp;</div>
+      <h2 id="wScore">&nbsp;</h2>
+      <p id="winMsg">&nbsp;</p>
+      <div class="statrow" id="wStats"></div>
+      <div id="wCard"></div>
+      <div id="wBoard"></div>
+      <div class="row">
+        <button id="bShare" class="go">Post my card</button>
+        <button id="bAdmire">Admire it</button>
+      </div>
+      <div class="row links">
+        <button id="bChallenge" class="link">Put this build up as a challenge</button>
+      </div>
+      <p id="wNote"></p>
+      <div class="meta" id="wNext"></div>
+    </div>
+  </div>
+
+  <!-- choosing the shape of the thing you are about to carve -->
+  <div id="make" class="scrim">
+    <div class="card panel">
+      <div class="kicker">Make a sketch</div>
+      <h2>Carve a solid</h2>
+      <p>Stack blocks into any shape you like. The two walls and the deck show the shadows it casts &#8212; and those shadows are the puzzle everybody else gets.</p>
+      <div class="pickRow"><div class="pickLabel">Board</div><div class="picks" id="mkSize"></div></div>
+      <div class="pickRow"><div class="pickLabel">Scene</div><div class="picks" id="mkTheme"></div></div>
+      <button id="bMakeGo" class="go big">Start carving</button>
+      <button id="bMakeClose" class="link">Never mind</button>
+    </div>
+  </div>
+
+  <!-- what the solid turned into, and the chance to put a name on it -->
+  <div id="pub" class="scrim">
+    <div class="card panel">
+      <div class="kicker">Ready to publish</div>
+      <h2 id="pubPar">&nbsp;</h2>
+      <p id="pubMsg">&nbsp;</p>
+      <input id="pubName" type="text" maxlength="60" placeholder="Name it (optional)" autocomplete="off" spellcheck="false">
+      <button id="bPubGo" class="go big">Post it to the community</button>
+      <button id="bPubClose" class="link">Keep carving</button>
+    </div>
+  </div>
+
+  <div id="help" class="scrim">
+    <div class="card panel">
+      <div class="kicker">How to play</div>
+      <h2>Three shadows, one solid</h2>
+      <ul class="how">
+        <li><b>Place blocks to match the shadows.</b></li>
+        <li>2 walls and the deck &#8212; 3 shadows to match.</li>
+        <li>Try to use as few blocks as possible.</li>
+        <li>When you are done, share your masterpiece and challenge your friends!</li>
+      </ul>
+      <button id="bHowClose" class="go big">Got it</button>
+    </div>
+  </div>
+
+  <div id="boot" class="scrim show">
+    <div class="card panel">
+      <div class="kicker">Shadow Quay</div>
+      <h2>A daily shadow puzzle</h2>
+      <p id="bootMsg">Opening the harbour&#8230;</p>
+      <button id="bootRetry" class="go">Try again</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./game.js"></script>
+</body>
+</html>
